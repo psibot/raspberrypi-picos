@@ -1,0 +1,55 @@
+site_name: Raspberry Pi Picos — AtomDucky Toolkit
+site_description: >-
+  Backup, restore and tooling for the Raspberry Pi Pico W / Pico 2 W used with
+  attackframeOS (AtomDucky, AtomDuckpad).
+docs_dir: docs
+site_url: https://psibot.github.io/raspberrypi-picos/
+# Add your repo URL to enable the GitHub link + "edit" buttons:
+# repo_url: https://github.com/psibot/attackframeOS-scripts
+# edit_uri: edit/main/raspberrypi-picos/docs/
+
+theme:
+  name: material
+  icon:
+    logo: material/usb-flash-drive
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: amber
+      accent: light blue
+      toggle: { icon: material/weather-night, name: Switch to light }
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: amber
+      accent: blue
+      toggle: { icon: material/weather-sunny, name: Switch to dark }
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - toc.follow
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.highlight: { anchor_linenums: true }
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.details
+  - pymdownx.tabbed: { alternate_style: true }
+
+nav:
+  - Overview: index.md
+  - Install picotool: install-picotool.md
+  - Backup & restore: backup-restore.md
+  - AtomDucky on a Pico 2 W: pico2w.md
+  - The AtomDucky app: atomducky.md
+  - Payloads & AtomDuckpad: payloads.md
+  - Remote access (ngrok): remote-access.md
+  - Bluetooth (BLE): ble.md
+  - Scripts reference: scripts.md
+  - Sources: sources.md
+  - Troubleshooting: troubleshooting.md

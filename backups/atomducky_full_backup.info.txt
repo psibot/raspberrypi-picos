@@ -1,0 +1,8 @@
+Board:     Raspberry Pi Pico W (RP2040, 2 MB flash)
+Firmware:  Adafruit CircuitPython 11.0.0 (2026-12-08), board_id raspberry_pi_pico_w
+Project:   AtomDucky, https://github.com/psibot/AtomDucky (../sources/AtomDucky)
+Taken:     2026-12-19, picotool 2.3.1, `picotool save -a`
+Files:     atomducky_full_backup.bin  2 MiB raw flash 0x10000000-0x101FFFFF
+           atomducky_full_backup.uf2  4 MiB (UF2 carries 256 data bytes per 512-byte block)
+Note:      Info written by hand from the image contents; newer backups made with
+           scripts/pico-backup.sh get the full `picotool info -a` output instead.

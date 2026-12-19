@@ -1,0 +1,2 @@
+# Docs toolchain — build the site with:  pip install -r requirements.txt && mkdocs serve
+mkdocs-material>=9.5

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AtomDuckpad — Local Payload IDE</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c2230; --border:#2a3140;
+    --text:#e6edf3; --muted:#8b98a9; --accent:#f5c518; --accent2:#4aa3ff;
+    --green:#3fb950; --red:#f85149; --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      --bg:#f3f5f8; --panel:#ffffff; --panel2:#eef1f6; --border:#d6dbe3;
+      --text:#1a2029; --muted:#5b6672; --accent:#b8860b; --accent2:#1f6feb;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+  header h1{font-size:16px;margin:0;letter-spacing:.3px}
+  header h1 b{color:var(--accent)}
+  .tag{font-size:11px;color:var(--muted);border:1px solid var(--border);padding:2px 7px;border-radius:20px}
+  .spacer{flex:1}
+  button,select{font:inherit;font-size:13px;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:7px 12px;cursor:pointer}
+  button:hover,select:hover{border-color:var(--accent2)}
+  button.primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600}
+  button.primary:hover{filter:brightness(1.08)}
+  label.lbl{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  main{flex:1;display:grid;grid-template-columns:1fr 360px;min-height:0}
+  .editorwrap{position:relative;display:flex;min-height:0;border-right:1px solid var(--border)}
+  .gutter{background:var(--panel);color:var(--muted);font-family:var(--mono);font-size:13px;line-height:20px;padding:12px 8px 12px 12px;text-align:right;user-select:none;overflow:hidden;min-width:46px}
+  .codearea{position:relative;flex:1;overflow:hidden}
+  #highlight,#editor{margin:0;border:0;padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:20px;white-space:pre;overflow:auto;tab-size:4}
+  #highlight{position:absolute;inset:0;pointer-events:none;color:var(--text)}
+  #editor{position:absolute;inset:0;background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none}
+  .tok-cmd{color:var(--accent);font-weight:600}
+  .tok-rem{color:var(--muted);font-style:italic}
+  .tok-num{color:var(--accent2)}
+  .tok-str{color:var(--green)}
+  .tok-err{text-decoration:wavy underline var(--red)}
+  aside{background:var(--panel);display:flex;flex-direction:column;min-height:0}
+  .side-tabs{display:flex;border-bottom:1px solid var(--border)}
+  .side-tabs button{border:0;border-radius:0;background:transparent;color:var(--muted);flex:1;padding:10px;border-bottom:2px solid transparent}
+  .side-tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+  .side-body{flex:1;overflow:auto;padding:14px}
+  .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .stat span:last-child{font-family:var(--mono);color:var(--accent2)}
+  .msg{font-size:12.5px;padding:7px 9px;border-radius:6px;margin-bottom:7px;font-family:var(--mono);line-height:1.4}
+  .msg.err{background:rgba(248,81,73,.12);color:var(--red);border:1px solid rgba(248,81,73,.35)}
+  .msg.ok{background:rgba(63,185,80,.12);color:var(--green);border:1px solid rgba(63,185,80,.3)}
+  .hex{font-family:var(--mono);font-size:11.5px;line-height:1.6;color:var(--muted);word-break:break-all}
+  .hex b{color:var(--text)}
+  .lib-item{display:flex;gap:6px;align-items:center;padding:7px;border:1px solid var(--border);border-radius:7px;margin-bottom:7px;cursor:pointer;font-size:13px}
+  .lib-item:hover{border-color:var(--accent2)}
+  .lib-item .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lib-item .x{color:var(--muted);padding:2px 6px;border-radius:4px}
+  .lib-item .x:hover{color:var(--red);background:rgba(248,81,73,.1)}
+  .help{font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .help code{font-family:var(--mono);color:var(--accent);background:var(--panel2);padding:1px 5px;border-radius:4px}
+  .help h3{color:var(--text);font-size:13px;margin:14px 0 6px}
+  footer{padding:5px 16px;background:var(--panel);border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;gap:16px}
+  footer b{color:var(--accent2)}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>Atom</b>Duckpad</h1>
+  <span class="tag">local payload IDE · offline</span>
+  <div class="spacer"></div>
+  <label class="lbl">Layout
+    <select id="layout">
+      <option value="US">US</option>
+      <option value="GB">UK / GB</option>
+      <option value="DE">DE (German)</option>
+      <option value="FR">FR (AZERTY)</option>
+      <option value="ES">ES (Spanish)</option>
+    </select>
+  </label>
+  <span id="layoutNote" class="tag" style="color:var(--accent);border-color:var(--accent);display:none">⚠ verify on device</span>
+  <select id="examples" title="Load an example">
+    <option value="">Examples…</option>
+    <option value="hello">Notepad hello</option>
+    <option value="winr">GUI r → cmd</option>
+    <option value="combos">Key combos</option>
+    <option value="ds3">DS3: VAR / IF / WHILE</option>
+    <option value="ds3fn">DS3: FUNCTION</option>
+  </select>
+  <button id="saveBtn">Save to library</button>
+  <button id="openFile">Open .txt</button>
+  <button id="dlTxt">Save .txt</button>
+  <button id="compile" class="primary">⬇ Compile inject.bin</button>
+  <button id="convert">⤷ Convert to AtomDucky</button>
+</header>
+
+<main>
+  <div class="editorwrap">
+    <div class="gutter" id="gutter">1</div>
+    <div class="codearea">
+      <pre id="highlight"><code></code></pre>
+      <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    </div>
+  </div>
+
+  <aside>
+    <div class="side-tabs">
+      <button data-tab="out" class="on">Output</button>
+      <button data-tab="lib">Library</button>
+      <button data-tab="help">Reference</button>
+      <button data-tab="atom">AtomDucky</button>
+    </div>
+    <div class="side-body">
+      <div data-panel="out">
+        <div id="messages"></div>
+        <div class="stat"><span>Lines</span><span id="st-lines">0</span></div>
+        <div class="stat"><span>Instructions</span><span id="st-inst">0</span></div>
+        <div class="stat"><span>inject.bin size</span><span id="st-size">0 bytes</span></div>
+        <div class="stat"><span>Est. runtime</span><span id="st-time">0 ms</span></div>
+        <h3 style="font-size:13px;margin:14px 0 6px">Byte preview (hex)</h3>
+        <div class="hex" id="hex">compile to preview</div>
+      </div>
+      <div data-panel="lib" hidden><div id="libList"></div></div>
+      <div data-panel="help" hidden>
+        <div class="help" id="helpBody"></div>
+      </div>
+      <div data-panel="atom" hidden>
+        <div id="atomMsgs"></div>
+        <p style="font-size:12px;color:var(--muted);margin:8px 0 6px">AtomDucky token payload — paste into AtomDucky's <b>Modify Payload</b> box:</p>
+        <textarea id="atomOut" readonly spellcheck="false" style="width:100%;height:190px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:7px;font-family:var(--mono);font-size:12.5px;line-height:1.5;padding:10px;resize:vertical;outline:none"></textarea>
+        <button id="atomCopy" style="margin-top:8px">Copy</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <span>HID encoder · classic/DS2 command set</span>
+  <span>inject.bin: <b>2 bytes/keystroke</b> · delay = <b>00 &lt;ms&gt;</b></span>
+  <span id="savedNote"></span>
+</footer>
+
+<input type="file" id="fileInput" accept=".txt,.ducky,.dd" hidden>
+
+<script>
+"use strict";
+/* ---------- HID keycodes ---------- */
+const K = {
+  ENTER:0x28, RETURN:0x28, ESC:0x29, ESCAPE:0x29, BACKSPACE:0x2A, TAB:0x2B, SPACE:0x2C,
+  CAPSLOCK:0x39, PRINTSCREEN:0x46, SCROLLLOCK:0x47, PAUSE:0x48, BREAK:0x48,
+  INSERT:0x49, HOME:0x4A, PAGEUP:0x4B, DELETE:0x4C, DEL:0x4C, END:0x4D, PAGEDOWN:0x4E,
+  RIGHT:0x4F, RIGHTARROW:0x4F, LEFT:0x50, LEFTARROW:0x50, DOWN:0x51, DOWNARROW:0x51,
+  UP:0x52, UPARROW:0x52, NUMLOCK:0x53, MENU:0x65, APP:0x65, SPACEBAR:0x2C
+};
+for(let i=1;i<=12;i++) K['F'+i]=0x3A+(i-1);
+
+/* modifier bits */
+const MOD = { CTRL:0x01, CONTROL:0x01, SHIFT:0x02, ALT:0x04, GUI:0x08, WINDOWS:0x08, COMMAND:0x08, WINDOWS_:0x08 };
+
+/* ---------- keyboard layouts: char -> [keycode, shift?] ---------- */
+function buildUS(){
+  const m={};
+  for(let c=97;c<=122;c++){ const ch=String.fromCharCode(c); m[ch]=[0x04+(c-97),0]; m[ch.toUpperCase()]=[0x04+(c-97),1]; }
+  const nums="1234567890", numc=[0x1E,0x1F,0x20,0x21,0x22,0x23,0x24,0x25,0x26,0x27];
+  for(let i=0;i<10;i++) m[nums[i]]=[numc[i],0];
+  const sh="!@#$%^&*()";
+  for(let i=0;i<10;i++) m[sh[i]]=[numc[i],1];
+  const simple={' ':[0x2C,0],'\t':[0x2B,0],'\n':[0x28,0],
+    '-':[0x2D,0],'_':[0x2D,1],'=':[0x2E,0],'+':[0x2E,1],'[':[0x2F,0],'{':[0x2F,1],
+    ']':[0x30,0],'}':[0x30,1],'\\':[0x31,0],'|':[0x31,1],';':[0x33,0],':':[0x33,1],
+    "'":[0x34,0],'"':[0x34,1],'`':[0x35,0],'~':[0x35,1],',':[0x36,0],'<':[0x36,1],
+    '.':[0x37,0],'>':[0x37,1],'/':[0x38,0],'?':[0x38,1]};
+  Object.assign(m,simple); return m;
+}
+const US=buildUS();
+/* GB = US with a handful of swaps */
+const GB=(()=>{ const m=Object.assign({},US);
+  m['"']=[0x1F,1]; m['@']=[0x34,1]; m['#']=[0x32,0]; m['~']=[0x32,1];
+  m['\\']=[0x64,0]; m['|']=[0x64,1]; m['£']=[0x20,1]; return m; })();
+/* DE — common chars (QWERTZ, AltGr via RALT bit 0x40) */
+const DE=(()=>{ const m=Object.assign({},US);
+  m['y']=[0x1D,0];m['Y']=[0x1D,1];m['z']=[0x1C,0];m['Z']=[0x1C,1];
+  m['-']=[0x38,0];m['_']=[0x38,1];m['/']=[0x24,1];m['(']=[0x25,1];m[')']=[0x26,1];
+  m['=']=[0x27,1];m['?']=[0x2D,1];m['+']=[0x30,0];m['*']=[0x30,1];m['#']=[0x31,0];
+  m["'"]=[0x31,1];m['<']=[0x64,0];m['>']=[0x64,1];m[';']=[0x36,1];m[':']=[0x37,1];
+  m['_']=[0x38,1];m['!']=[0x1E,1];m['"']=[0x1F,1];m['&']=[0x23,1];m['@']=[0x14,0x40];
+  m['ä']=[0x34,0];m['Ä']=[0x34,1];m['ö']=[0x33,0];m['Ö']=[0x33,1];m['ü']=[0x2F,0];m['Ü']=[0x2F,1];
+  m['ß']=[0x2D,0];m['€']=[0x08,0x40]; return m; })();
+
+/* FR — AZERTY. Built fresh: only confident keys mapped; unmapped chars are
+   flagged by the compiler rather than silently mis-encoded. */
+const FR=(()=>{ const m={};
+  const map={a:0x14,b:0x05,c:0x06,d:0x07,e:0x08,f:0x09,g:0x0A,h:0x0B,i:0x0C,j:0x0D,
+    k:0x0E,l:0x0F,m:0x33,n:0x11,o:0x12,p:0x13,q:0x04,r:0x15,s:0x16,t:0x17,u:0x18,
+    v:0x19,w:0x1D,x:0x1B,y:0x1C,z:0x1A};
+  for(const ch in map){ m[ch]=[map[ch],0]; m[ch.toUpperCase()]=[map[ch],1]; }
+  const dc=[0x1E,0x1F,0x20,0x21,0x22,0x23,0x24,0x25,0x26,0x27];
+  '1234567890'.split('').forEach((d,i)=>{ m[d]=[dc[i],1]; });            // digits need Shift
+  ['&','é','"',"'",'(','-','è','_','ç','à'].forEach((c,i)=>{ m[c]=[dc[i],0]; });
+  m[' ']=[0x2C,0]; m['\n']=[0x28,0]; m['\t']=[0x2B,0];
+  return m; })();
+/* ES — Spanish. Letters and digits match US QWERTY; a few confident extras. */
+const ES=(()=>{ const m={};
+  for(let c=97;c<=122;c++){ const ch=String.fromCharCode(c),code=0x04+(c-97); m[ch]=[code,0]; m[ch.toUpperCase()]=[code,1]; }
+  const dc=[0x1E,0x1F,0x20,0x21,0x22,0x23,0x24,0x25,0x26,0x27];
+  '1234567890'.split('').forEach((d,i)=>{ m[d]=[dc[i],0]; });
+  m[' ']=[0x2C,0]; m['\n']=[0x28,0]; m['\t']=[0x2B,0];
+  m['.']=[0x37,0]; m[',']=[0x36,0]; m[':']=[0x37,1]; m[';']=[0x36,1];
+  m['ñ']=[0x33,0]; m['Ñ']=[0x33,1];
+  return m; })();
+const LAYOUTS={US,GB,DE,FR,ES};
+const VERIFY_LAYOUTS={DE:1,FR:1,ES:1};
+
+/* ---------- DuckyScript 3 control flow (compile-time expansion) ----------
+   VAR / IF-ELSE_IF-ELSE / WHILE / FUNCTION / DEFINE + integer+boolean
+   expressions are evaluated here and flattened into classic command lines,
+   which then go through the keystroke compiler. Deterministic only: device-
+   runtime features (random, button waits, LED reads) are not simulated. */
+function expandDS3(src){
+  const errors=[]; const MAXITER=200000, MAXOUT=400000;
+  let rawLines=src.replace(/\r/g,'').split('\n');
+
+  // DEFINE constants (plain textual substitution)
+  const defines=[];
+  rawLines=rawLines.map((ln,i)=>({text:ln,ln:i+1})).filter(o=>{
+    const m=o.text.match(/^\s*DEFINE\s+(\S+)\s+(.*)$/i);
+    if(m){ defines.push([m[1],m[2]]); return false; } return true;
+  });
+  defines.sort((a,b)=>b[0].length-a[0].length);
+  const applyDef=s=>{ for(const [k,v] of defines) s=s.split(k).join(v); return s; };
+  rawLines.forEach(o=>o.text=applyDef(o.text));
+
+  // hoist FUNCTION blocks so call order doesn't matter
+  const functions={}; const mainToks=[];
+  for(let i=0;i<rawLines.length;i++){
+    const tr=rawLines[i].text.trim();
+    const fm=tr.match(/^FUNCTION\s+([A-Za-z_]\w*)/i);
+    if(fm){
+      const name=fm[1].toUpperCase(); const body=[]; let depth=1; i++;
+      for(;i<rawLines.length;i++){
+        const bt=rawLines[i].text.trim();
+        if(/^FUNCTION\b/i.test(bt)) depth++;
+        else if(/^END_FUNCTION\b/i.test(bt)){ depth--; if(depth===0) break; }
+        body.push(rawLines[i]);
+      }
+      if(depth!==0) errors.push(`FUNCTION ${fm[1]}: missing END_FUNCTION`);
+      functions[name]={name:fm[1],body};
+      continue;
+    }
+    mainToks.push(rawLines[i]);
+  }
+
+  function tokenize(expr){
+    const out=[]; let i=0; const s=expr; const two=['==','!=','<=','>=','&&','||'];
+    while(i<s.length){
+      const c=s[i];
+      if(/\s/.test(c)){i++;continue;}
+      if(two.includes(s.substr(i,2))){out.push(s.substr(i,2));i+=2;continue;}
+      if('()+-*/%<>!'.includes(c)){out.push(c);i++;continue;}
+      if(c==='$'){let j=i+1;while(j<s.length&&/\w/.test(s[j]))j++;out.push(s.slice(i,j));i=j;continue;}
+      if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;out.push(s.slice(i,j));i=j;continue;}
+      if(/[A-Za-z_]/.test(c)){let j=i;while(j<s.length&&/\w/.test(s[j]))j++;out.push(s.slice(i,j));i=j;continue;}
+      throw new Error('bad character "'+c+'"');
+    }
+    return out;
+  }
+  function evalExpr(expr,scope,ln){
+    let tk; try{ tk=tokenize(expr); }catch(e){ errors.push(`Line ${ln}: ${e.message}`); return 0; }
+    let p=0; const peek=()=>tk[p], next=()=>tk[p++];
+    function prim(){
+      const t=next();
+      if(t===undefined) return 0;
+      if(t==='('){ const v=orE(); if(peek()===')') next(); return v; }
+      if(t==='!') return prim()?0:1;
+      if(t==='-') return -prim();
+      if(/^\$/.test(t)){ if(t in scope) return Number(scope[t]); errors.push(`Line ${ln}: ${t} is not defined`); return 0; }
+      if(/^[0-9.]+$/.test(t)) return parseFloat(t);
+      if(/^true$/i.test(t)) return 1;
+      if(/^false$/i.test(t)) return 0;
+      errors.push(`Line ${ln}: unexpected "${t}" in expression`); return 0;
+    }
+    const mulE=()=>{ let v=prim(); while(['*','/','%'].includes(peek())){ const o=next(),r=prim(); v=o==='*'?v*r:o==='/'?(r===0?0:Math.trunc(v/r)):(r===0?0:v%r); } return v; };
+    const addE=()=>{ let v=mulE(); while(peek()==='+'||peek()==='-'){ const o=next(),r=mulE(); v=o==='+'?v+r:v-r; } return v; };
+    const cmpE=()=>{ let v=addE(); while(['==','!=','<','>','<=','>='].includes(peek())){ const o=next(),r=addE(); v=o==='=='?(v===r?1:0):o==='!='?(v!==r?1:0):o==='<'?(v<r?1:0):o==='>'?(v>r?1:0):o==='<='?(v<=r?1:0):(v>=r?1:0); } return v; };
+    const andE=()=>{ let v=cmpE(); while(peek()==='&&'){ next(); const r=cmpE(); v=(v&&r)?1:0; } return v; };
+    function orE(){ let v=andE(); while(peek()==='||'){ next(); const r=andE(); v=(v||r)?1:0; } return v; }
+    const val=orE();
+    if(p<tk.length) errors.push(`Line ${ln}: trailing "${tk.slice(p).join(' ')}" in expression`);
+    return val;
+  }
+  const interp=(s,scope)=>s.replace(/\$\w+/g,m=>(m in scope)?String(scope[m]):m);
+  const extractCond=h=>h.replace(/^(IF|ELSE_IF|WHILE)\b/i,'').replace(/\bTHEN\s*$/i,'').trim();
+
+  function findBlock(arr,start){
+    let depth=0,end=-1; const splits=[start];
+    for(let i=start;i<arr.length;i++){
+      const tr=arr[i].text.trim();
+      if(/^(IF|WHILE)\b/i.test(tr)) depth++;
+      else if(/^(END_IF|END_WHILE)\b/i.test(tr)){ depth--; if(depth===0){end=i;break;} }
+      else if(depth===1 && /^(ELSE_IF|ELSE)\b/i.test(tr)) splits.push(i);
+    }
+    return {splits,end};
+  }
+  function parse(arr){
+    const nodes=[]; let i=0;
+    while(i<arr.length){
+      const tr=arr[i].text.trim();
+      if(/^IF\b/i.test(tr)){
+        const {splits,end}=findBlock(arr,i);
+        if(end===-1){ errors.push(`Line ${arr[i].ln}: missing END_IF`); break; }
+        const branches=[];
+        for(let s=0;s<splits.length;s++){
+          const head=arr[splits[s]].text.trim();
+          const bs=splits[s]+1, be=(s+1<splits.length?splits[s+1]:end);
+          const body=parse(arr.slice(bs,be));
+          const cond=(/^ELSE\b/i.test(head)&&!/^ELSE_IF\b/i.test(head))?null:extractCond(head);
+          branches.push({cond,body,ln:arr[splits[s]].ln});
+        }
+        nodes.push({type:'if',branches}); i=end+1; continue;
+      }
+      if(/^WHILE\b/i.test(tr)){
+        const {end}=findBlock(arr,i);
+        if(end===-1){ errors.push(`Line ${arr[i].ln}: missing END_WHILE`); break; }
+        nodes.push({type:'while',cond:extractCond(arr[i].text.trim()),body:parse(arr.slice(i+1,end)),ln:arr[i].ln});
+        i=end+1; continue;
+      }
+      if(/^(END_IF|END_WHILE|ELSE|ELSE_IF)\b/i.test(tr)){ errors.push(`Line ${arr[i].ln}: unexpected ${tr.split(/\s/)[0]}`); i++; continue; }
+      nodes.push({type:'cmd',t:arr[i]}); i++;
+    }
+    return nodes;
+  }
+
+  const out=[]; let tripped=false;
+  function emitCmd(t,scope,stack){
+    const tr=t.text.trim(); if(!tr) return;
+    let m=tr.match(/^VAR\s+(\$\w+)\s*(?:=\s*(.+))?$/i);
+    if(m){ scope[m[1]]=m[2]!==undefined?evalExpr(m[2],scope,t.ln):0; return; }
+    m=tr.match(/^(\$\w+)\s*=\s*(.+)$/);
+    if(m){ scope[m[1]]=evalExpr(m[2],scope,t.ln); return; }
+    const fn=functions[tr.toUpperCase()];
+    if(fn){
+      if(stack.includes(tr.toUpperCase())){ errors.push(`Line ${t.ln}: recursive call to ${fn.name} not supported`); return; }
+      run(parse(fn.body),scope,[...stack,tr.toUpperCase()]); return;
+    }
+    out.push({text:interp(tr,scope),ln:t.ln});
+  }
+  function run(nodes,scope,stack){
+    for(const n of nodes){
+      if(tripped) return;
+      if(out.length>MAXOUT){ if(!tripped) errors.push('Expansion stopped — output too large (runaway loop?)'); tripped=true; return; }
+      if(n.type==='cmd') emitCmd(n.t,scope,stack);
+      else if(n.type==='if'){ for(const br of n.branches){ if(br.cond===null||evalExpr(br.cond,scope,br.ln)){ run(br.body,scope,stack); break; } } }
+      else if(n.type==='while'){ let it=0; while(evalExpr(n.cond,scope,n.ln)){ run(n.body,scope,stack); if(tripped)break; if(++it>MAXITER){ errors.push(`Line ${n.ln}: WHILE exceeded ${MAXITER} iterations (infinite loop?)`); break; } } }
+    }
+  }
+  run(parse(mainToks),{},[]);
+  return {lines:out,errors};
+}
+
+/* ---------- compiler ---------- */
+function compile(src, layoutName){
+  const ds3=expandDS3(src);
+  const res=compileItems(ds3.lines, layoutName);
+  res.errors=ds3.errors.concat(res.errors);
+  return res;
+}
+function compileItems(items, layoutName){
+  const layout=LAYOUTS[layoutName]||US;
+  const bytes=[]; const errors=[]; let defaultDelay=0; let instCount=0;
+  let lastEmittable=null; // {fn} to allow REPEAT
+
+  function emitDelay(ms){ ms=Math.max(0,Math.round(ms)); while(ms>0){ const c=Math.min(ms,255); bytes.push(0x00,c); ms-=c; } }
+  function emitKey(code,mod){ bytes.push(code & 0xFF, mod & 0xFF); }
+  function typeString(s,lineNo){
+    for(const ch of s){
+      const e=layout[ch];
+      if(!e){ errors.push(`Line ${lineNo}: no key for "${ch}" in ${layoutName} layout (skipped)`); continue; }
+      const mod = e[1]===1?0x02 : (e[1]||0); // shift -> LSHIFT, or explicit modifier bit (e.g. AltGr)
+      emitKey(e[0],mod);
+    }
+  }
+  function applyDefaultDelay(){ if(defaultDelay>0) emitDelay(defaultDelay); }
+
+  for(let i=0;i<items.length;i++){
+    const raw=items[i].text; const lineNo=items[i].ln;
+    const line=raw.replace(/\s+$/,'');
+    if(line.trim()==='') continue;
+    const trimmed=line.replace(/^\s+/,'');
+    const sp=trimmed.indexOf(' ');
+    const cmd=(sp===-1?trimmed:trimmed.slice(0,sp)).toUpperCase();
+    const arg=sp===-1?'':trimmed.slice(sp+1);
+
+    if(cmd==='REM'||cmd==='REM_BLOCK'||cmd.startsWith('//')) { continue; }
+
+    if(cmd==='DEFAULT_DELAY'||cmd==='DEFAULTDELAY'){ defaultDelay=parseInt(arg,10)||0; continue; }
+
+    if(cmd==='DELAY'){ const n=parseInt(arg,10); if(isNaN(n)){errors.push(`Line ${lineNo}: DELAY needs a number`);continue;} emitDelay(n); instCount++; lastEmittable=()=>emitDelay(n); continue; }
+
+    if(cmd==='STRING'){ applyDefaultDelay(); typeString(arg,lineNo); instCount++; lastEmittable=()=>{applyDefaultDelay();typeString(arg,lineNo);}; continue; }
+    if(cmd==='STRINGLN'){ applyDefaultDelay(); typeString(arg,lineNo); emitKey(K.ENTER,0); instCount++; lastEmittable=()=>{applyDefaultDelay();typeString(arg,lineNo);emitKey(K.ENTER,0);}; continue; }
+
+    if(cmd==='REPEAT'){ const n=parseInt(arg,10)||0; if(lastEmittable){ for(let r=0;r<n;r++) lastEmittable(); } else errors.push(`Line ${lineNo}: REPEAT with nothing to repeat`); continue; }
+
+    // key / combo line: tokens split by space or dash, modifiers accumulate, final token = key
+    const tokens=trimmed.split(/[\s-]+/).filter(Boolean);
+    let mod=0, keycode=null, bad=false;
+    for(let t=0;t<tokens.length;t++){
+      const up=tokens[t].toUpperCase();
+      if(MOD[up]!==undefined && t<tokens.length){
+        // a modifier is only a modifier if it's not the sole/last meaningful key
+        mod|=MOD[up];
+      } else if(K[up]!==undefined){
+        keycode=K[up];
+      } else if(tokens[t].length===1 && layout[tokens[t]]){
+        const e=layout[tokens[t]]; keycode=e[0]; if(e[1]===1) mod|=0x02; else if(e[1]) mod|=e[1];
+      } else {
+        bad=true; errors.push(`Line ${lineNo}: unknown token "${tokens[t]}"`);
+      }
+    }
+    if(bad) continue;
+    // modifier-only line (e.g. "GUI") -> keycode 0
+    applyDefaultDelay();
+    emitKey(keycode||0, mod);
+    instCount++;
+    lastEmittable=()=>{applyDefaultDelay();emitKey(keycode||0,mod);};
+  }
+  return {bytes:Uint8Array.from(bytes), errors, instCount};
+}
+
+/* estimate runtime from delay bytes + ~5ms per keystroke */
+function estRuntime(bytes){
+  let ms=0;
+  for(let i=0;i<bytes.length;i+=2){ if(bytes[i]===0x00) ms+=bytes[i+1]; else ms+=5; }
+  return ms;
+}
+
+/* ---------- syntax highlight ---------- */
+const CMDSET=new Set(['REM','STRING','STRINGLN','DELAY','DEFAULT_DELAY','DEFAULTDELAY','REPEAT',
+  'GUI','WINDOWS','COMMAND','CTRL','CONTROL','ALT','SHIFT','ENTER','RETURN','ESC','ESCAPE',
+  'BACKSPACE','TAB','SPACE','CAPSLOCK','DELETE','DEL','INSERT','HOME','END','PAGEUP','PAGEDOWN',
+  'UP','DOWN','LEFT','RIGHT','UPARROW','DOWNARROW','LEFTARROW','RIGHTARROW','MENU','APP',
+  'PRINTSCREEN','SCROLLLOCK','PAUSE','BREAK','NUMLOCK','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12',
+  'VAR','IF','ELSE','ELSE_IF','END_IF','WHILE','END_WHILE','FUNCTION','END_FUNCTION','DEFINE','THEN']);
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function highlight(src){
+  return src.split('\n').map(line=>{
+    const t=line.trimStart();
+    const up=t.toUpperCase();
+    if(up.startsWith('REM')) return `<span class="tok-rem">${esc(line)}</span>`;
+    const sp=t.indexOf(' ');
+    const cmd=(sp===-1?t:t.slice(0,sp)).toUpperCase();
+    if(CMDSET.has(cmd)){
+      const lead=line.slice(0,line.length-t.length);
+      const rest=sp===-1?'':t.slice(sp);
+      if(cmd==='STRING'||cmd==='STRINGLN')
+        return `${esc(lead)}<span class="tok-cmd">${cmd}</span><span class="tok-str">${esc(rest)}</span>`;
+      const restH=esc(rest).replace(/\b(\d+)\b/g,'<span class="tok-num">$1</span>').replace(/(\$\w+)/g,'<span class="tok-num">$1</span>');
+      return `${esc(lead)}<span class="tok-cmd">${cmd}</span>${restH}`;
+    }
+    if(/^\$\w+\s*=/.test(t)){
+      const lead=line.slice(0,line.length-t.length);
+      return `${esc(lead)}`+esc(t).replace(/(\$\w+)/g,'<span class="tok-num">$1</span>').replace(/\b(\d+)\b/g,'<span class="tok-num">$1</span>');
+    }
+    return esc(line)||' ';
+  }).join('\n');
+}
+
+/* ---------- DOM wiring ---------- */
+const $=s=>document.querySelector(s);
+const editor=$('#editor'), hl=$('#highlight').firstElementChild, gutter=$('#gutter');
+function render(){
+  const src=editor.value;
+  hl.innerHTML=highlight(src);
+  const n=src.split('\n').length;
+  gutter.innerHTML=Array.from({length:n},(_,i)=>i+1).join('<br>');
+  $('#st-lines').textContent=n;
+}
+function syncScroll(){ hl.parentElement.scrollTop=editor.scrollTop; hl.parentElement.scrollLeft=editor.scrollLeft; gutter.scrollTop=editor.scrollTop; }
+editor.addEventListener('input',render);
+editor.addEventListener('scroll',syncScroll);
+editor.addEventListener('keydown',e=>{ if(e.key==='Tab'){e.preventDefault();const s=editor.selectionStart,en=editor.selectionEnd;editor.value=editor.value.slice(0,s)+'    '+editor.value.slice(en);editor.selectionStart=editor.selectionEnd=s+4;render();}});
+
+function doCompile(download){
+  const {bytes,errors,instCount}=compile(editor.value,$('#layout').value);
+  const msgs=$('#messages'); msgs.innerHTML='';
+  if(errors.length){ errors.forEach(e=>{const d=document.createElement('div');d.className='msg err';d.textContent=e;msgs.appendChild(d);}); }
+  else { const d=document.createElement('div');d.className='msg ok';d.textContent='Compiled cleanly — '+bytes.length+' bytes';msgs.appendChild(d); }
+  $('#st-inst').textContent=instCount;
+  $('#st-size').textContent=bytes.length+' bytes';
+  $('#st-time').textContent=estRuntime(bytes)+' ms';
+  const hex=[...bytes].map(b=>b.toString(16).padStart(2,'0')).join(' ');
+  $('#hex').innerHTML = bytes.length? hex.replace(/(..) (..)/g,'<b>$1</b> $2 ').slice(0,4000)+(hex.length>4000?' …':'') : 'no output';
+  if(download){
+    const blob=new Blob([bytes],{type:'application/octet-stream'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='inject.bin'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  return bytes.length;
+}
+$('#compile').addEventListener('click',()=>doCompile(true));
+
+/* ---- Convert classic DuckyScript -> AtomDucky token format ---- */
+const ATOM_SINGLE={ENTER:'<RET>',RETURN:'<RET>',TAB:'<TAB>',ESCAPE:'<ESC>',ESC:'<ESC>',SPACE:'<SPC>',BACKSPACE:'<BSC>',BKSP:'<BSC>',UP:'<ARU>',UPARROW:'<ARU>',DOWN:'<ARD>',DOWNARROW:'<ARD>',LEFT:'<ARL>',LEFTARROW:'<ARL>',RIGHT:'<ARR>',RIGHTARROW:'<ARR>',HOME:'<HOE>',PAGEUP:'<PGU>',PAGEDOWN:'<PGD>',INSERT:'<INS>',PRINTSCREEN:'<SCR>',SCROLLLOCK:'<SLK>',PAUSE:'<PAS>',BREAK:'<PAS>',NUMLOCK:'<NLK>',APP:'<APP>',MENU:'<APP>',POWER:'<PWR>',CAPSLOCK:'<CAPS>',GUI:'<GUI>',WINDOWS:'<GUI>',COMMAND:'<GUI>',WIN:'<GUI>'};
+const ATOM_MOD={CTRL:'<CTRL>',CONTROL:'<CTRL>',ALT:'<LALT>',OPTION:'<LALT>',SHIFT:'<LSHT>',GUI:'<GCMD>',WINDOWS:'<GCMD>',COMMAND:'<GCMD>',WIN:'<GCMD>'};
+const ATOM_UNSUPPORTED=new Set(['END','DELETE','DEL']); for(let n=1;n<=12;n++) ATOM_UNSUPPORTED.add('F'+n);
+function atomDelay(ms,w){ const v=parseFloat(ms); if(isNaN(v)){w.push('bad delay value: '+ms);return '';} return '<time'+(+( (v/1000).toFixed(6) ))+'>'; }
+function atomCombo(parts,ln,w){
+  const mods=[]; let key=null;
+  parts.forEach((pp,i)=>{ if(ATOM_MOD[pp.toUpperCase()] && i<parts.length-1) mods.push(ATOM_MOD[pp.toUpperCase()]); else key=pp; });
+  if(key===null) return '';
+  const up=key.toUpperCase();
+  if(ATOM_UNSUPPORTED.has(up)){ w.push('line '+ln+": key '"+key+"' has no AtomDucky mapping - skipped"); return ''; }
+  let kt;
+  if(ATOM_SINGLE[up]) kt=ATOM_SINGLE[up];
+  else if(key.length===1) kt=/[a-z]/i.test(key)?key.toLowerCase():key;
+  else { w.push('line '+ln+": unknown key '"+key+"' - skipped"); return ''; }
+  return mods.join('')+kt+mods.slice().reverse().join('');
+}
+function duckyToAtom(text){
+  const out=[],w=[]; let last='',defDelay=0;
+  text.split(/\r?\n/).forEach((raw,idx)=>{
+    const ln=idx+1, line=raw.trim(); if(!line) return;
+    const m=line.match(/^(\S+)(?:\s+(.*))?$/); const cmd=m[1].toUpperCase(), arg=m[2]!==undefined?m[2]:'';
+    if(cmd==='REM') return;
+    if(cmd==='DEFAULT_DELAY'||cmd==='DEFAULTDELAY'){ const n=parseInt(arg,10); defDelay=isNaN(n)?0:n; return; }
+    if(cmd==='REPEAT'){ const n=parseInt(arg,10)||1; for(let r=0;r<n;r++) out.push(last); return; }
+    let chunk='';
+    if(cmd==='DELAY') chunk=atomDelay(arg,w);
+    else if(cmd==='STRING'||cmd==='STRINGLN'){ if(arg.indexOf('<')>=0||arg.indexOf('>')>=0) w.push('line '+ln+': STRING has < or > which AtomDucky may read as a token'); chunk=arg+(cmd==='STRINGLN'?'<RET>':''); }
+    else if(cmd==='ENTER'||cmd==='RETURN') chunk='<RET>';
+    else if(ATOM_SINGLE[cmd] && !arg) chunk=ATOM_SINGLE[cmd];
+    else if(ATOM_MOD[cmd] || (ATOM_SINGLE[cmd] && arg)) chunk=atomCombo(line.replace(/-/g,' ').split(/\s+/),ln,w);
+    else { w.push('line '+ln+": unknown command '"+cmd+"' - skipped"); return; }
+    if(defDelay && cmd!=='DELAY') chunk=atomDelay(defDelay,w)+chunk;
+    if(chunk){ out.push(chunk); last=chunk; }
+  });
+  return {payload:out.join(''),warnings:w};
+}
+function doConvert(){
+  const r=duckyToAtom(editor.value);
+  $('#atomOut').value=r.payload;
+  const am=$('#atomMsgs'); am.innerHTML='';
+  const ok=document.createElement('div'); ok.className='msg ok'; ok.textContent='Converted \u2014 '+r.payload.length+' chars'; am.appendChild(ok);
+  r.warnings.forEach(x=>{ const d=document.createElement('div'); d.className='msg err'; d.textContent=x; am.appendChild(d); });
+  document.querySelectorAll('.side-tabs button').forEach(x=>x.classList.remove('on'));
+  const tb=document.querySelector('.side-tabs button[data-tab="atom"]'); if(tb) tb.classList.add('on');
+  document.querySelectorAll('[data-panel]').forEach(pp=>pp.hidden=pp.dataset.panel!=='atom');
+}
+$('#convert').addEventListener('click',doConvert);
+$('#atomCopy').addEventListener('click',()=>{ const t=$('#atomOut'); t.select(); try{ navigator.clipboard.writeText(t.value);}catch(e){ document.execCommand('copy'); } const b=$('#atomCopy'),o=b.textContent; b.textContent='Copied!'; setTimeout(()=>b.textContent=o,1200); });
+function updateLayoutNote(){ $('#layoutNote').style.display = VERIFY_LAYOUTS[$('#layout').value]?'inline-block':'none'; }
+$('#layout').addEventListener('change',()=>{ updateLayoutNote(); doCompile(false); });
+
+/* side tabs */
+document.querySelectorAll('.side-tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.side-tabs button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab);
+}));
+
+/* examples */
+const EX={
+  hello:`REM Open Notepad on Windows and type\nDELAY 500\nGUI r\nDELAY 400\nSTRING notepad\nENTER\nDELAY 800\nSTRINGLN Hello from AtomDuckpad!\nSTRING Compiled entirely offline.`,
+  winr:`REM Run dialog -> command prompt\nDEFAULT_DELAY 100\nGUI r\nDELAY 300\nSTRING cmd\nENTER`,
+  combos:`REM Various key combos\nCTRL ALT DELETE\nDELAY 200\nALT F4\nCTRL-SHIFT-ESC\nGUI d`,
+  ds3:`REM DuckyScript 3 control flow (expanded at compile time)\nDEFINE #APP notepad\nDELAY 500\nGUI r\nDELAY 300\nSTRING #APP\nENTER\nDELAY 800\nVAR $i = 1\nWHILE ($i <= 3)\n  STRINGLN Line number $i\n  IF ($i == 2) THEN\n    STRINGLN   (this one is special)\n  END_IF\n  $i = $i + 1\nEND_WHILE\nSTRING Done after 3 lines.`,
+  ds3fn:`REM Reusable FUNCTION, called twice\nDELAY 500\nGUI r\nDELAY 300\nSTRING notepad\nENTER\nDELAY 800\nVAR $n = 2\nFUNCTION banner()\n  STRINGLN ============\n  STRINGLN  AtomDuckpad $n\n  STRINGLN ============\nEND_FUNCTION\nbanner\n$n = $n + 1\nbanner`
+};
+$('#examples').addEventListener('change',e=>{ if(EX[e.target.value]){ editor.value=EX[e.target.value]; render(); } e.target.value=''; });
+
+/* file open/save */
+$('#openFile').addEventListener('click',()=>$('#fileInput').click());
+$('#fileInput').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{editor.value=r.result;render();}; r.readAsText(f); });
+$('#dlTxt').addEventListener('click',()=>{ const blob=new Blob([editor.value],{type:'text/plain'}); const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='payload.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000); });
+
+/* library in localStorage */
+const LKEY='duckpad.library';
+function loadLib(){ try{return JSON.parse(localStorage.getItem(LKEY)||'[]');}catch(e){return [];} }
+function saveLib(l){ try{localStorage.setItem(LKEY,JSON.stringify(l));}catch(e){} }
+function renderLib(){
+  const list=$('#libList'); const items=loadLib(); list.innerHTML='';
+  if(!items.length){ list.innerHTML='<div class="help">No saved payloads yet.</div>'; return; }
+  items.forEach((it,idx)=>{
+    const d=document.createElement('div'); d.className='lib-item';
+    d.innerHTML=`<span class="nm">${esc(it.name)}</span><span class="x" title="delete">✕</span>`;
+    d.querySelector('.nm').addEventListener('click',()=>{editor.value=it.code;render();});
+    d.querySelector('.x').addEventListener('click',ev=>{ev.stopPropagation();const l=loadLib();l.splice(idx,1);saveLib(l);renderLib();});
+    list.appendChild(d);
+  });
+}
+$('#saveBtn').addEventListener('click',()=>{
+  const name=prompt('Save payload as:',''); if(!name)return;
+  const l=loadLib(); l.unshift({name,code:editor.value}); saveLib(l); renderLib();
+  $('#savedNote').textContent='saved "'+name+'"'; setTimeout(()=>$('#savedNote').textContent='',2500);
+});
+
+/* reference */
+$('#helpBody').innerHTML=`
+<h3>Typing</h3>
+<code>STRING</code> type text · <code>STRINGLN</code> text + Enter<br>
+<code>REM</code> comment (ignored)
+<h3>Timing</h3>
+<code>DELAY 500</code> wait ms · <code>DEFAULT_DELAY 100</code> pause before every command · <code>REPEAT 5</code> repeat last line
+<h3>Single keys</h3>
+<code>ENTER</code> <code>TAB</code> <code>ESC</code> <code>SPACE</code> <code>DELETE</code> <code>BACKSPACE</code>
+<code>UP</code> <code>DOWN</code> <code>LEFT</code> <code>RIGHT</code> <code>HOME</code> <code>END</code>
+<code>PAGEUP</code> <code>PAGEDOWN</code> <code>INSERT</code> <code>CAPSLOCK</code> <code>F1</code>…<code>F12</code>
+<h3>Modifiers &amp; combos</h3>
+<code>GUI</code> (Windows/⌘) <code>CTRL</code> <code>ALT</code> <code>SHIFT</code><br>
+Combine with a space or dash:<br>
+<code>GUI r</code> · <code>CTRL ALT DELETE</code> · <code>ALT F4</code> · <code>CTRL-SHIFT-ESC</code>
+<h3>DuckyScript 3 flow</h3>
+Evaluated at compile time and flattened into keystrokes:<br>
+<code>VAR $i = 1</code> · <code>$i = $i + 1</code><br>
+<code>IF ($i == 2) THEN</code> … <code>ELSE_IF (...)</code> … <code>ELSE</code> … <code>END_IF</code><br>
+<code>WHILE ($i &lt;= 3)</code> … <code>END_WHILE</code><br>
+<code>FUNCTION name()</code> … <code>END_FUNCTION</code>, call with <code>name</code><br>
+<code>DEFINE #X value</code> constant · <code>STRING total $i</code> interpolates vars<br>
+Operators: <code>+ - * / %</code> <code>== != &lt; &gt; &lt;= &gt;=</code> <code>&amp;&amp; || !</code>
+<br><br><em>Not simulated (need device runtime): random, button/LED, <code>WAIT_FOR_*</code>, jitter.</em>
+<h3>Layouts</h3>
+US &amp; GB are solid. DE, FR, ES are best-effort — the <b>⚠ verify on device</b> badge marks them; unmapped characters are flagged on compile, never silently mis-typed.
+<h3>Output format</h3>
+inject.bin is 2 bytes per event: <code>keycode modifier</code>. A delay is <code>00 &lt;ms&gt;</code>, split into 255-ms chunks. Copy the file to the Ducky's root as <code>inject.bin</code>.
+`;
+
+/* boot */
+editor.value=EX.hello; render(); renderLib(); updateLayoutNote(); doCompile(false);
+</script>
+</body>
+</html>

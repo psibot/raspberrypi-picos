@@ -1,0 +1,52 @@
+Program Information
+ name:                   CircuitPython
+ version:                11.0.0
+ web site:               https://circuitpython.org
+ features:               double reset -> BOOTSEL
+ binary start:           0x10000000
+ embedded drive:         0x00181000-0x00200000 (508K): CircuitPython flags
+                         0x0003 rw
+ target chip:            RP2350
+ image type:             ARM Secure
+
+Fixed Pin Information
+ none
+
+Build Information
+ build date:             2026-12-08
+ build attributes:       BOARD=raspberry_pi_pico2_w
+
+Metadata Block 1
+ address:                0x10000138
+ next block address:     0x1015416c
+ block type:             image def
+ target chip:            RP2350
+ image type:             ARM Secure
+ extra security:         not enabled
+
+Metadata Block 2
+ address:                0x1015416c
+ next block address:     0x10000138
+ block type:             ignored
+
+Device Information
+ type:                   RP2350
+ revision:               A2
+ package:                QFN60
+ chipid:                 0xcbd7ca2397cd40f3
+ flash devinfo:          0x0c00
+ current cpu:            ARM
+ available cpus:         ARM, RISC-V
+ default cpu:            ARM
+ secure boot:            0
+ debug enable:           1
+ secure debug enable:    1
+ boot_random:            280e47cc:b0a2a222:b45f1e36:4aab0ea4
+ boot type:              bootsel
+ last booted partition:  none
+ diagnostic source:      slot 0
+ last boot diagnostics:  0x00000000
+ reboot param 0:         0x00000000
+ reboot param 1:         0x00000000
+ rom gitrev:             0x312e22fa
+ flash size:             4096K

@@ -1,0 +1,23 @@
+# picotool build output (machine specific, rebuild with scripts/install-picotool.sh)
+picotool/build/
+
+# Flash dumps can hold Wi-Fi passwords, payloads and other secrets.
+# Checksums and info files are tracked; the images are not.
+backups/*.bin
+backups/*.uf2
+
+# ngrok token / tunnel credentials (keep private)
+scripts/ngrok.env
+
+# MkDocs build output
+site/
+
+# Python virtual environment created in-place by `python -m venv .`, and caches
+/bin/
+/include/
+/lib/
+/lib64
+/pyvenv.cfg
+__pycache__/
+*.pyc
+.venv/
