@@ -86,3 +86,7 @@ joins payload lines with no separator).
     compiles classic DuckyScript to a Hak5 `inject.bin`, while this CLI (`atomduckpad.py`)
     emits AtomDucky's token format. Wiring the IDE to emit tokens and push them to the board
     is a planned next step.
+
+![AtomDuckpad offline DuckyScript IDE](images/atomduckpad-ide.png)
+*AtomDuckpad: the offline IDE compiling a classic DuckyScript example to a 134-byte
+`inject.bin`, with a byte preview. The public IP in the status bar is redacted.*

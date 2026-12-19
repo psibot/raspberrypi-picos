@@ -46,6 +46,13 @@ The server listens on **port 4774**. Reach it at `http://<board-ip>:4774`.
 - **AtomDuckpad**: an embedded offline DuckyScript IDE (see
   [Payloads](payloads.md) for how it relates to AtomDucky).
 
+![AtomDucky HID menu on a Pico 2 W](images/hid-menu.png)
+*HID menu: Inject, Modify and Single Payload, Live Keyboard, Templates Manager and Rubber
+Mode. The public IP in the status bar is redacted.*
+
+![AtomDucky Setup page](images/setup.png)
+*Setup page: set the board IP for AP mode (leave it empty for the default).*
+
 ## Hardened web server
 
 The request loop ignores empty/malformed requests and catches per-request errors, so a
