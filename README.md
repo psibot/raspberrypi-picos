@@ -28,11 +28,18 @@ Not an ISO: ISO 9660 is a CD/DVD filesystem and nothing on a Pico boots from it.
 | Pico W | RP2040 (Cortex-M0+) | 2 MB | `RPI-RP2` | `rp2040` (`0xe48bff56`) |
 | Pico 2 W | RP2350 (Cortex-M33 / Hazard3 RISC-V) | 4 MB | `RP2350` | `rp2350-arm-s` / `rp2350-riscv` |
 
-## To get started 
+## To get started
 
+Docs: <https://psibot.github.io/raspberrypi-picos/>
+
+```bash
+git clone https://github.com/psibot/raspberrypi-picos.git
+cd raspberrypi-picos
+git submodule update --init      # pico-sdk + picotool 2.3.1
+./scripts/install-picotool.sh    # build + install picotool, udev rules
 ```
-git clone --recursive https://github.com/psibot/raspberrypi-picos.git
-```
+
+Full steps: [Get the code](https://psibot.github.io/raspberrypi-picos/setup/).
 
 
 ## Layout
@@ -183,20 +190,12 @@ the images versioned.
 
 ## Submodules
 
-`pico-sdk/`, `picotool/` and the repos in `sources/` are plain clones right now. To track them as submodules instead of committing
-their contents:
+`pico-sdk/` and `picotool/` are submodules pinned at **2.3.1** (see `.gitmodules`).
+After cloning, run `git submodule update --init`. picotool doesn't need pico-sdk's own
+submodules (tinyusb, cyw43-driver, ...), so skip `--recursive`; it would pull hundreds of
+MB you don't need.
 
-```bash
-git submodule add https://github.com/raspberrypi/pico-sdk.git pico-sdk
-git submodule add https://github.com/raspberrypi/picotool.git picotool
-git submodule add https://github.com/psibot/AtomDucky.git sources/AtomDucky
-git -C pico-sdk checkout 2.3.1 && git -C picotool checkout 2.3.1
-git add .gitmodules pico-sdk picotool sources
-```
-
-Then clone with `git clone --recurse-submodules`. picotool doesn't need pico-sdk's own
-submodules (tinyusb, cyw43-driver, ...), so `git submodule update --init` at the top
-level is enough.
+`sources/` is committed as plain files (AtomDucky, AtomDuckpad).
 
 ## Remote access with ngrok
 

@@ -4,14 +4,15 @@ site_description: >-
   attackframeOS (AtomDucky, AtomDuckpad).
 docs_dir: docs
 site_url: https://psibot.github.io/raspberrypi-picos/
-# Add your repo URL to enable the GitHub link + "edit" buttons:
-# repo_url: https://github.com/psibot/attackframeOS-scripts
-# edit_uri: edit/main/raspberrypi-picos/docs/
+repo_url: https://github.com/psibot/raspberrypi-picos
+repo_name: psibot/raspberrypi-picos
+edit_uri: edit/master/docs/
 
 theme:
   name: material
   icon:
     logo: material/usb-flash-drive
+    repo: fontawesome/brands/github
   palette:
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
@@ -43,6 +44,7 @@ markdown_extensions:
 
 nav:
   - Overview: index.md
+  - Get the code: setup.md
   - Install picotool: install-picotool.md
   - Backup & restore: backup-restore.md
   - AtomDucky on a Pico 2 W: pico2w.md

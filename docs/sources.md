@@ -34,5 +34,6 @@
 
 | Project | GitHub | Upstream |
 |---|---|---|
+| raspberrypi-picos (this toolkit) | <https://github.com/psibot/raspberrypi-picos> | — |
 | AtomDucky | <https://github.com/psibot/AtomDucky> | fork of [FLOCK4H/AtomDucky](https://github.com/FLOCK4H/AtomDucky) |
 | AtomDuckpad | in this repo (`sources/AtomDuckpad/`) | — |

@@ -5,7 +5,8 @@ RP2040 and cannot talk to the Pico 2 W's RP2350.
 
 ## With the repo script
 
-The repo already contains `pico-sdk/` and `picotool/` (both 2.3.1):
+The repo pins `pico-sdk/` and `picotool/` (both 2.3.1) as submodules. Clone with
+submodules first. See [Get the code](setup.md).
 
 ```bash
 ./scripts/install-picotool.sh

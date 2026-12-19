@@ -3,6 +3,11 @@
 Backup, restore and tooling for the Raspberry Pi Pico boards used with
 **attackframeOS** (AtomDucky, AtomDuckpad and friends).
 
+Source: **[psibot/raspberrypi-picos](https://github.com/psibot/raspberrypi-picos)** on
+GitHub. It's also included in
+[attackframeOS-scripts](https://github.com/psibot/attackframeOS-scripts) as the
+`raspberrypi-picos/` submodule. Start with **[Get the code](setup.md)**.
+
 A Pico has no disk — only one onboard QSPI flash chip. A backup is therefore a raw
 dump of that chip (`.bin`), plus the same data as a `.uf2` for drag-and-drop restore.
 It is **not** an ISO: ISO 9660 is a CD/DVD filesystem and nothing on a Pico boots from it.
@@ -14,6 +19,7 @@ It is **not** an ISO: ISO 9660 is a CD/DVD filesystem and nothing on a Pico boot
 
 ## What's here
 
+- **[Get the code](setup.md)** — clone the repo and set it up.
 - **[Install picotool](install-picotool.md)** — build picotool 2.x (required for the RP2350).
 - **[Backup & restore](backup-restore.md)** — full-flash dumps and restores.
 - **[AtomDucky on a Pico 2 W](pico2w.md)** — install the app fresh on the new board.
@@ -24,6 +30,8 @@ It is **not** an ISO: ISO 9660 is a CD/DVD filesystem and nothing on a Pico boot
 - **[Scripts reference](scripts.md)** · **[Sources](sources.md)** · **[Troubleshooting](troubleshooting.md)**
 
 ## Preview these docs
+
+From a clone of the repo:
 
 ```bash
 pip install -r requirements.txt
