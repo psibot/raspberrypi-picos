@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Backup, restore and tooling for the Raspberry Pi Pico W / Pico 2 W used with attackframeOS (AtomDucky, pico-ducky).">
+        <meta name="description" content="Backup, restore and tooling for the Raspberry Pi Pico W / Pico 2 W used with attackframeOS (AtomDucky, AtomDuckpad).">
       
       
       
@@ -763,6 +763,11 @@ makes an open network.</p>
 <li><strong>AtomDuckpad</strong>: an embedded offline DuckyScript IDE (see
   <a href="../payloads/">Payloads</a> for how it relates to AtomDucky).</li>
 </ul>
+<p><img alt="AtomDucky HID menu on a Pico 2 W" src="../images/hid-menu.png" />
+<em>HID menu: Inject, Modify and Single Payload, Live Keyboard, Templates Manager and Rubber
+Mode. The public IP in the status bar is redacted.</em></p>
+<p><img alt="AtomDucky Setup page" src="../images/setup.png" />
+<em>Setup page: set the board IP for AP mode (leave it empty for the default).</em></p>
 <h2 id="hardened-web-server">Hardened web server<a class="headerlink" href="#hardened-web-server" title="Permanent link">&para;</a></h2>
 <p>The request loop ignores empty/malformed requests and catches per-request errors, so a
 stray browser preconnect or a bad request can't take the server down (it used to crash on
