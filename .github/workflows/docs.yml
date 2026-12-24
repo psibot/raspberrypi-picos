@@ -1,5 +1,9 @@
 name: Deploy docs
 
+# These docs are published at https://psibot.github.io/attackframeOS-scripts/picos/
+# (that site collects them from docs/ here). This keeps the old address working by
+# publishing redirects, and still checks that the docs build.
+
 on:
   push:
     branches: [master]
@@ -23,7 +27,8 @@ jobs:
         with:
           python-version: '3.x'
       - run: pip install -r requirements.txt
-      - run: mkdocs build --strict
+      - run: mkdocs build --strict --site-dir /tmp/docs-check
+      - run: python scripts/docs-redirects.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

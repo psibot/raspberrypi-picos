@@ -30,7 +30,7 @@ Not an ISO: ISO 9660 is a CD/DVD filesystem and nothing on a Pico boots from it.
 
 ## To get started
 
-Docs: <https://psibot.github.io/raspberrypi-picos/>
+Docs: <https://psibot.github.io/attackframeOS-scripts/picos/>
 
 ```bash
 git clone https://github.com/psibot/raspberrypi-picos.git
@@ -39,7 +39,7 @@ git submodule update --init      # pico-sdk + picotool 2.3.1
 ./scripts/install-picotool.sh    # build + install picotool, udev rules
 ```
 
-Full steps: [Get the code](https://psibot.github.io/raspberrypi-picos/setup/).
+Full steps: [Get the code](https://psibot.github.io/attackframeOS-scripts/picos/setup/).
 
 
 ## Layout

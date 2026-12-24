@@ -3,7 +3,7 @@ site_description: >-
   Backup, restore and tooling for the Raspberry Pi Pico W / Pico 2 W used with
   attackframeOS (AtomDucky, AtomDuckpad).
 docs_dir: docs
-site_url: https://psibot.github.io/raspberrypi-picos/
+site_url: https://psibot.github.io/attackframeOS-scripts/picos/
 repo_url: https://github.com/psibot/raspberrypi-picos
 repo_name: psibot/raspberrypi-picos
 edit_uri: edit/master/docs/
